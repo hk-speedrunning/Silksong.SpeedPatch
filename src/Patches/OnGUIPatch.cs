@@ -22,7 +22,6 @@ internal class OnGUIPatch : CopyPatch
         // if (settings.DowndashTransitionFix) _warningText += "DowndashTransitionFix\n";
         // if (settings.CourierRNGFix) _warningText += "CourierRNGFix\n";
         // if (settings.CycleNormalizer) _warningText += "CycleNormalizer\n";
-        
     }
 
     public override void ApplyPatch()
