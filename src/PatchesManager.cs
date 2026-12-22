@@ -21,6 +21,7 @@ internal class PatchesManager
             public bool CourierRNGFix;
             public bool CycleNormalizer;
             public bool TextMasher;
+            public float TextMasherRate;
         }
         public NmgPatches NMGPatches = new();
         
@@ -41,7 +42,7 @@ internal class PatchesManager
             if (AGPatches.DowndashTransitionFix) shortcodes.Add("DDTF");
             if (NMGPatches.CourierRNGFix) shortcodes.Add("CRNG");
             if (NMGPatches.CycleNormalizer) shortcodes.Add($"CYC-{CycleDelay*100}");
-            if (NMGPatches.TextMasher) shortcodes.Add($"TXTM");
+            if (NMGPatches.TextMasher) shortcodes.Add($"TXTM-{NMGPatches.TextMasherRate}");
             return shortcodes;
         }
 
@@ -95,7 +96,7 @@ internal class PatchesManager
         if (_settings.AGPatches.DowndashTransitionFix) _patches.Add(new DowndashPatch(_targetMainModule));
         if (_settings.NMGPatches.CourierRNGFix) _patches.Add(new CourierFixPatch(_targetMainModule, _sourceModule));
         if (_settings.NMGPatches.CycleNormalizer) _patches.Add(new CycleNormalizerPatch(_targetMainModule, Settings.CycleDelay));
-        if (_settings.NMGPatches.TextMasher) _patches.Add(new TextMasherPatch(_targetMainModule));
+        if (_settings.NMGPatches.TextMasher) _patches.Add(new TextMasherPatch(_targetMainModule, _settings.NMGPatches.TextMasherRate));
     }
 
     public void ApplyPatches()
