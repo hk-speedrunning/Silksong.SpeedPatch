@@ -14,7 +14,7 @@ internal class TextMasherPatch : Patch
     private ModuleDefinition _targetModule;
     private TypeDefinition _targetType;
 
-    private double _delayMillis;
+    private int _delayMillis;
 
     public TextMasherPatch(ModuleDefinition targetModule, float rate)
     {
@@ -25,7 +25,7 @@ internal class TextMasherPatch : Patch
         if (rate == 0) {
             _delayMillis = 0;
         } else {
-            _delayMillis = (1.0 / rate) * 1000.0;
+            _delayMillis = (int)Math.Floor((1.0 / rate) * 1000.0);
         }
     }
 
@@ -320,7 +320,7 @@ internal class TextMasherPatch : Patch
     {
         MethodDefinition getTimeSinceEarliestValidMash = new("GetTimeSinceEarliestValidMash", MethodAttributes.Private, _targetModule.TypeSystem.Double);
         ParameterDefinition currentTime = new("currentTime", ParameterAttributes.None, _targetModule.ImportReference(typeof(DateTime)));
-        ParameterDefinition millisecondsBetweenMashes = new("millisecondsBetweenMashes", ParameterAttributes.None, _targetModule.TypeSystem.Double);
+        ParameterDefinition millisecondsBetweenMashes = new("millisecondsBetweenMashes", ParameterAttributes.None, _targetModule.TypeSystem.Int32);
         ParameterDefinition millisecondsSinceValid = new("millisecondsSinceValid", ParameterAttributes.None, _targetModule.TypeSystem.Double);
 
         getTimeSinceEarliestValidMash.Parameters.Add(currentTime);
@@ -342,7 +342,7 @@ internal class TextMasherPatch : Patch
          */
         ILLabel possitveMilliseconds = il.DefineLabel();
         il.EmitLdarg(millisecondsBetweenMashes);
-        il.EmitLdcR4(0);
+        il.EmitLdcI4(0);
         il.EmitBgt(possitveMilliseconds);
         il.EmitLdarg(millisecondsSinceValid);
         il.EmitRet();
@@ -526,7 +526,7 @@ internal class TextMasherPatch : Patch
         il.EmitLdarg0();
         il.EmitLdfld(firstOpenDelayTimer);
         il.EmitCall(_targetModule.ImportReference(typeof(Time)
-                    .GetProperty(nameof(Time.deltaTime))!.GetMethod));
+                    .GetProperty(nameof(Time.smoothDeltaTime))!.GetMethod));
         il.EmitSub();
         il.EmitStfld(firstOpenDelayTimer);
         il.EmitLdarg0();
@@ -576,7 +576,7 @@ internal class TextMasherPatch : Patch
         il.EmitLdarg0();
         il.EmitLdfld(lineEndTimer);
         il.EmitCall(_targetModule.ImportReference(typeof(Time)
-                    .GetProperty(nameof(Time.deltaTime))!.GetMethod));
+                    .GetProperty(nameof(Time.smoothDeltaTime))!.GetMethod));
         il.EmitSub();
         il.EmitStfld(lineEndTimer);
         il.EmitLdarg0();
@@ -695,9 +695,11 @@ internal class TextMasherPatch : Patch
 
         il.EmitLdloc(millisecondsFromStartToPrevious);
 
-        il.EmitLdcR8(_delayMillis);
+        il.EmitLdcI4(_delayMillis);
+        il.EmitConvR8();
         il.EmitLdloc(millisecondsFromStartToPrevious);
-        il.EmitLdcR8(_delayMillis);
+        il.EmitLdcI4(_delayMillis);
+        il.EmitConvR8();
         il.EmitRem();
         il.EmitSub();
         il.EmitConvR8();
@@ -739,7 +741,7 @@ internal class TextMasherPatch : Patch
 
         il.EmitLdarg0();
         il.EmitLdloc(currentFrameTime);
-        il.EmitLdcR8(_delayMillis);
+        il.EmitLdcI4(_delayMillis);
 
         /*
          * millisecondsSinceMashCanBeValid = didFirstOpenDelayEndThisFrame ? 
@@ -812,7 +814,7 @@ internal class TextMasherPatch : Patch
         il.EmitMul();
 
         il.EmitCall(_targetModule.ImportReference(typeof(Time)
-                    .GetProperty(nameof(Time.deltaTime))!.GetMethod));
+                    .GetProperty(nameof(Time.smoothDeltaTime))!.GetMethod));
         il.EmitLdloc(scaledSecondsSinceValidMash);
         il.EmitSub();
         il.EmitLdarg0();
@@ -824,7 +826,7 @@ internal class TextMasherPatch : Patch
         il.EmitLdarg0();
         il.EmitLdfld(_targetType.Fields.First(field => field.Name == nameof(DialogueBox.fastRevealSpeed)));
         il.EmitCall(_targetModule.ImportReference(typeof(Time)
-                    .GetProperty(nameof(Time.deltaTime))!.GetMethod));
+                    .GetProperty(nameof(Time.smoothDeltaTime))!.GetMethod));
         il.EmitMul();
 
         il.EmitSub();
@@ -869,7 +871,7 @@ internal class TextMasherPatch : Patch
 
         il.EmitLdarg0();
         il.EmitLdloc(currentFrameTime);
-        il.EmitLdcR8(_delayMillis);
+        il.EmitLdcI4(_delayMillis);
 
         il.EmitLdloca(currentFrameTime);
         il.EmitCall(_targetModule.ImportReference(typeof(DateTime) 
