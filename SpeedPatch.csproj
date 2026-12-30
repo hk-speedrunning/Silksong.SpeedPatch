@@ -24,22 +24,23 @@
     <PackageReference Include="Silksong.GameLibs" Version="*-*" PrivateAssets="all" />
   </ItemGroup>
 
-  <ItemGroup>
-    <OutputFiles Include="$(TargetDir)/*.dll" LocalDir="/" PackDir="/" />
-    <OutputFiles Include="$(TargetDir)/$(TargetName).pdb" LocalDir="/" PackDir="/" />
-
-    <DoorstopUniversal Include="doorstop_config/run_hksr.sh" />
-    <DoorstopUniversal Include="doorstop_config/doorstop_config.ini" />
-    <DoorstopUniversal Include="doorstop_config/steam_appid.txt" />
-  </ItemGroup>
-
   <Target Name="GenerateUniversalOutput" AfterTargets="PostBuildEvent">
-    <RemoveDir Directories="$(IntermediateOutputPath)/archive" />
     <PropertyGroup>
       <DoorstopVersion>4.5.0</DoorstopVersion>
       <DoorstopUrl>https://github.com/NeighTools/UnityDoorstop/releases/download/v$(DoorstopVersion)/doorstop_all_$(DoorstopVersion).zip/</DoorstopUrl>
       <UniversalOutput>$(IntermediateOutputPath)/universal_output</UniversalOutput>
     </PropertyGroup>
+
+    <ItemGroup>
+        <OutputFiles Include="$(TargetDir)/*.dll" LocalDir="/" PackDir="/" />
+        <OutputFiles Include="$(TargetDir)/$(TargetName).pdb" LocalDir="/" PackDir="/" />
+
+        <DoorstopUniversal Include="doorstop_config/run_hksr.sh" />
+        <DoorstopUniversal Include="doorstop_config/doorstop_config.ini" />
+        <DoorstopUniversal Include="doorstop_config/steam_appid.txt" />
+    </ItemGroup>
+
+    <RemoveDir Directories="$(IntermediateOutputPath)/archive" />
 
     <!-- Download Doorstop if it does not exist -->
     <DownloadFile
